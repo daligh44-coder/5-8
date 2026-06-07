@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مِعْيَار | التحقق من اختباري للصفوف (5-8)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; }
+        .transition-all-300 { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        
+        .print-text-only { display: none; }
+
+        @media print {
+            .no-print { display: none !important; }
+            .form-control-to-hide { display: none !important; }
+            .print-text-only { display: block !important; font-weight: bold; font-size: 13px; color: #0f172a; }
+            
+            body { background-color: white !important; padding: 0 !important; }
+            #pdf-content { width: 100% !important; max-width: 100% !important; box-shadow: none !important; p: 0 !important; }
+            
+            .grid { display: block !important; }
+            .xl\:col-span-3, .xl\:col-span-1 { width: 100% !important; margin-bottom: 25px; page-break-inside: avoid; }
+            
+            table { width: 100% !important; border: 1px solid #94a3b8 !important; border-collapse: collapse !important; }
+            th { background-color: #1e293b !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px !important; }
+            td { border: 1px solid #cbd5e1 !important; padding: 12px !important; background: white !important; }
+            
+            #comprehensiveStatusBox, .bg-slate-900, .bg-rose-50\/60 {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#fcfaf9] text-slate-800 min-h-screen flex flex-col justify-between text-sm sm:text-base selection:bg-rose-100">
+
+    <div id="pdf-content" class="flex-grow flex flex-col justify-between p-2 sm:p-6">
+        
+        <header class="bg-gradient-to-r from-[#4A0E17] via-[#6B1D2F] to-[#4A0E17] border-b border-rose-950 py-6 text-center rounded-2xl shadow-md mb-6">
+            <div class="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-amber-500 to-rose-600 text-white rounded-xl flex items-center justify-center shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M6.267 3.455a.75.75 0 00-.708.522L4.047 8.5H1.75a.75.75 0 000 1.5h2.297l1.512 4.523a.75.75 0 00.708.522h5.466a.75.75 0 00.708-.522L13.953 10H18.25a.75.75 0 000-1.5h-4.297l-1.512-4.523a.75.75 0 00-.708-.522H6.267zm-.11 1.5h4.686l1.337 4H7.495l-1.338-4z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="text-right">
+                        <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-none mb-1">التقرير النهائي لفحص ومطابقة وثيقة الاختبار</h1>
+                        <p class="text-xs text-amber-400 font-bold tracking-wide">وزارة التربية والتعليم - نظام مِعْيَار الإلكتروني للصفوف (5-8)</p>
+                    </div>
+                </div>
+                <span class="text-[11px] font-bold text-amber-300 bg-[#3A0A11]/80 border border-rose-900 px-3 py-1.5 rounded-xl">توثيق العام الأكاديمي 2026</span>
+            </div>
+        </header>
+
+        <main class="container mx-auto max-w-7xl flex-grow">
+            <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
+                
+                <div class="xl:col-span-3 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 no-print">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#6B1D2F] animate-pulse"></span>
+                            <h2 class="text-sm font-black text-slate-700 uppercase tracking-wider">🛠️ جدول تفكيك وبناء مفردات الاختبار الكلي</h2>
+                        </div>
+                        <button onclick="addNewRow()" class="bg-[#6B1D2F] hover:bg-[#4A0E17] text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-all-300 shadow-md">
+                            ➕ إضافة مفردة جديدة
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto w-full">
+                        <table id="vocabTable" class="w-full text-right border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-900 text-white rounded-xl">
+                                    <th class="p-3 text-center rounded-r-xl w-12">رقم</th>
+                                    <th class="p-3 w-36">الهدف التقويمي</th>
+                                    <th class="p-3 w-48">نمط المفردة</th>
+                                    <th class="p-3 w-64">نوع النمط الفرعي</th>
+                                    <th class="p-3 text-center w-24">الدرجة الكلية</th>
+                                    <th class="p-3 text-center w-52">حالة المطابقة والفحص التقويمي</th>
+                                    <th class="p-3 text-center rounded-l-xl w-12 no-print">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="vocab-row transition-all-300">
+                                    <td class="p-3 text-center font-black text-slate-400 row-number">1</td>
+                                    <td class="p-2">
+                                        <div class="print-text-only">-</div>
+                                        <select class="goal-type form-control-to-hide w-full p-2 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-700 text-xs focus:bg-white focus:border-[#6B1D2F] focus:outline-none" onchange="processValidation()">
+                                            <option value="">-- اختر --</option>
+                                            <option value="knowledge">معرفة</option>
+                                            <option value="application">تطبيق</option>
+                                            <option value="reasoning">استدلال</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="print-text-only">-</div>
+                                        <select class="main-pattern form-control-to-hide w-full p-2 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-700 text-xs focus:bg-white focus:border-[#6B1D2F] focus:outline-none" onchange="updateSubPatterns(this)">
+                                            <option value="">-- اختر النمط --</option>
+                                            <option value="mcq">مفردات الاختيار من متعدد</option>
+                                            <option value="definition">التعريف</option>
+                                            <option value="interpretation">التفسير</option>
+                                            <option value="ordering">الترتيب</option>
+                                            <option value="food_chains">السلاسل الغذائية</option>
+                                            <option value="response">مفردات الاستجابة</option>
+                                            <option value="fill_box">مفردات أكمل الفراغات من الصندوق</option>
+                                            <option value="true_false">مفردات من نمط الصح و الخطأ</option>
+                                            <option value="matching">مفردات من نمط المزاوجة</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="print-text-only">-</div>
+                                        <select class="sub-pattern form-control-to-hide w-full p-2 bg-slate-50/50 border border-slate-200/60 rounded-lg text-slate-500 text-xs focus:outline-none" onchange="processValidation()" disabled>
+                                            <option value="">-- حدد النمط أولاً --</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="print-text-only">-</div>
+                                        <input type="number" pattern="[0-9]*" inputmode="numeric" placeholder="-" class="teacher-score form-control-to-hide w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-center font-black text-slate-800 text-xs focus:bg-white focus:border-[#6B1D2F] focus:outline-none" oninput="this.value=this.value.replace(/[^0-9]/g,''); processValidation();">
+                                    </td>
+                                    <td class="p-2 text-center">
+                                        <span class="match-status font-bold text-xs text-slate-400">في الانتظار</span>
+                                    </td>
+                                    <td class="p-2 text-center no-print">
+                                        <button class="text-slate-300 hover:text-rose-600 font-bold text-base transition-all-300" onclick="deleteRow(this)">✕</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="xl:col-span-1 space-y-4">
+                    
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                        <span class="text-[10px] font-black text-slate-400 block mb-2">النتيجة والاعتماد الكلي</span>
+                        
+                        <div id="comprehensiveStatusBox" class="bg-slate-50 text-slate-500 rounded-xl p-4 mb-4 border border-slate-100 text-center flex flex-col items-center justify-center">
+                            <span id="finalIcon" class="text-3xl block mb-1">⏳</span>
+                            <div id="finalResultText" class="text-xs font-bold leading-relaxed">بانتظار إدخال البيانات</div>
+                        </div>
+
+                        <div class="space-y-2 no-print">
+                            <button onclick="exportToPDF()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md">
+                                📥 تحميل التقرير الرسمي النظيف (PDF)
+                            </button>
+                            <button onclick="window.location.reload();" class="w-full bg-slate-50 hover:bg-rose-50 text-slate-400 border border-slate-200/60 font-bold py-2 rounded-xl text-xs flex items-center justify-center shadow-sm">
+                                🔄 البدء مجدداً
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-slate-100 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+                        <h3 class="text-xs font-black text-amber-400 border-b border-slate-800 pb-2 uppercase tracking-wider">📊 الأوزان والنسب الإحصائية الحية</h3>
+                        
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">عدد المفردات الكلي (8 - 12):</span>
+                            <span id="stat-total-count" class="font-black bg-slate-800 px-2 py-1 rounded border border-slate-700 text-amber-400">1 / 12</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">مفردات الاختيار (يجب 3):</span>
+                            <span id="stat-mcq-count" class="font-black bg-slate-800 px-2 py-1 rounded border border-slate-700 text-rose-400">0 / 3</span>
+                        </div>
+                        <div class="border-t border-slate-800/60 my-1"></div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">درجات المعرفة (السقف 6):</span>
+                            <span id="stat-knowledge" class="font-black bg-slate-800 px-2 py-1 rounded border border-slate-700 text-rose-400">0 / 6</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">درجات التطبيق (السقف 6):</span>
+                            <span id="stat-application" class="font-black bg-slate-800 px-2 py-1 rounded border border-slate-700 text-rose-400">0 / 6</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">درجات الاستدلال (السقف 3):</span>
+                            <span id="stat-reasoning" class="font-black bg-slate-800 px-2 py-1 rounded border border-slate-700 text-rose-400">0 / 3</span>
+                        </div>
+                        <div class="border-t border-slate-800 my-1"></div>
+                        <div class="pt-1 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-300">المجموع الكلي (المطلوب 15):</span>
+                            <div class="text-xl font-black text-white"><span id="stat-total-score" class="text-rose-400">0</span><span class="text-xs text-slate-500 font-normal"> / 15</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+                            <span class="text-base">📋</span>
+                            <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider">دليل معايير الإخراج الفني</h3>
+                        </div>
+                        <div class="no-print">
+                            <select id="technical-guide-select" onchange="showTechnicalRule()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 text-xs focus:outline-none">
+                                <option value="">-- اختر البند الفني للمعاينة --</option>
+                                <option value="borders">حدود الصفحة</option>
+                                <option value="interface">الواجهة والبيانات الأساسية</option>
+                                <option value="font">نوع وحجم الخط</option>
+                                <option value="shapes_coding">ترميز الأشكال والمخططات</option>
+                                <option value="vocab_coding">ترميز المفردات (رئيسي/فرعي)</option>
+                                <option value="illustrations">الرسوم والأشكال التوضيحية</option>
+                                <option value="separation">الفصل بين المفردات أو تبويبها</option>
+                                <option value="mcq_style">مفردات الاختيار من متعدد</option>
+                                <option value="score_position">موضع درجة المفردة</option>
+                                <option value="timeline">الخطة الزمنية ونموذج الإجابة</option>
+                            </select>
+                        </div>
+                        <div id="rule-display-box" class="bg-rose-50/60 text-slate-500 text-center rounded-xl p-4 border border-rose-100/70 text-xs min-h-[85px] flex items-center justify-center font-bold">
+                            <span>البند الفني المحدد سيتم تثبيته في التقرير النهائي المطبوع.</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+
+        <footer class="bg-white border-t border-slate-200/60 py-3 text-center text-[11px] text-slate-400 font-medium mt-6">
+            نظام مِعْيَار 2026 • الحوكمة الشاملة لأدوات التقويم التربوي
+        </footer>
+    </div>
+
+    <script>
+        const technicalRules = {
+            borders: { title: "حدود الصفحة", desc: "لا يوجد حدود للصفحة." },
+            interface: { title: "الواجهة والبيانات الأساسية", desc: "يجب أن تتضمن الواجهة البيانات التالية بشكل كامل: (الطالب، الصف، التاريخ، رقم الاختبار، الوزارة، المديرية، المدرسة)." },
+            font: { title: "نوع وحجم الخط", desc: "يتم اعتماد خط من نوع Times New Roman بحجم يتراوح (من 14 إلى 16)." },
+            shapes_coding: { title: "ترميز الأشكال والمخططات", desc: "تُرمّز الأشكال على النحو التالي تماماً: الشكل ( رقم المفردة - ترتيب الشكل في ذات المفردة )." },
+            vocab_coding: { title: "ترميز المفردات", desc: "تُرمّز المفردات الرئيسية بالأرقام (1، 2، 3...) والمفردات الفرعية بالحروف (أ، ب، ج...)." },
+            illustrations: { title: "الرسوم والأشكال التوضيحية", desc: "ترمّز البيانات المدونة على الرسوم والأشكال التوضيحية بالحروف الإنجليزية." },
+            separation: { title: "الفصل بين المفردات أو تبويبها", desc: "لا يُفصل بين المفردات أو تبويبها على شكل تمارين، بل تكون متسلسلة بشكل مستمر من رقم 1 إلى (8-12)." },
+            mcq_style: { title: "مفردات الاختيار من متعدد", desc: "⚠️ يوضع أمام البدائل شكل مستطيل فقط (ولا يُستخدم دوائر نهائياً)." },
+            score_position: { title: "موضع الدرجة", desc: "تكتب درجة السؤال بين قوسين مربعين [ ] موازية تماماً لسطر الإجابة الأخير في المفردة." },
+            timeline: { title: "الخطة الزمنية ونموذج الإجابة", desc: "✅ إجباري: وضع خطة زمنية مسبقة لحل الورقة الامتحانية مع توفر نموذج الإجابة الرسمي." }
+        };
+
+        function showTechnicalRule() {
+            const selectEl = document.getElementById("technical-guide-select");
+            const displayBox = document.getElementById("rule-display-box");
+            const selectedKey = selectEl.value;
+
+            if (selectedKey && technicalRules[selectedKey]) {
+                const rule = technicalRules[selectedKey];
+                displayBox.className = "bg-rose-50/60 text-[#8B1E2F] border border-rose-200/80 p-4 rounded-xl text-right text-xs leading-relaxed flex flex-col gap-1.5 font-bold shadow-sm";
+                displayBox.innerHTML = `
+                    <span class="block text-[10px] font-black uppercase text-slate-500/80">ضوابط بند: ${rule.title}</span>
+                    <span class="text-sm tracking-wide">${rule.desc}</span>
+                `;
+            } else {
+                displayBox.className = "bg-rose-50/60 text-slate-500 text-center rounded-xl p-4 border border-rose-100/70 text-xs min-h-[85px] flex items-center justify-center font-bold";
+                displayBox.innerHTML = "<span>البند الفني المحدد سيتم تثبيته في التقرير النهائي المطبوع.</span>";
+            }
+        }
+
+        // قاعدة البيانات المنقحة: تم مسح كتابة وحجم الدرجات من الخيارات المعروضة لتظهر العبارة نقية ومستقلة تماماً بناء على رغبتك
+        const patternDatabase = {
+            mcq: [{ text: "مفردة الاختيار من متعدد", score: 1 }],
+            definition: [{ text: "التعريف البسيط", score: 1 }],
+            interpretation: [{ text: "التفسير والتعليل", score: 1 }],
+            ordering: [{ text: "الترتيب", score: 1 }],
+            food_chains: [{ text: "سلسلة غذائية", score: 1 }],
+            response: [
+                { text: "الاستجابة بكلمة واحدة أو عدد واحد أو رمز", score: 1 },
+                { text: "الاستجابة بأكثر من كلمة", score: 2 },
+                { text: "مسألة في أكثر من خطوة", score: 2 }
+            ],
+            fill_box: [
+                { text: "كلمتين في الصندوق يقابله فراغين في العبارة (غير معتمد تقويمياً)", score: "غير معتمد" },
+                { text: "ثلاث كلمات على الاقل في الصندوق يقابله فراغين في العبارة", score: 1 },
+                { text: "أربع كلمات على الأقل في الصندوق يقابله ثلاث فراغات على الأقل في العبارة", score: 2 }
+            ],
+            true_false: [
+                { text: "عبارة واحدة (صح / خطأ) بدون تفسير (غير معتمد تقويمياً)", score: "غير معتمد" },
+                { text: "عبارة واحدة (صح / خطأ) مع التفسير", score: 1 },
+                { text: "عبارتين (صح / خطأ) بدون تفسير", score: 1 },
+                { text: "أكثر من عبارتين (صح / خطأ) بدون تفسير", score: 2 }
+            ],
+            matching: [
+                { text: "عبارتين في العمود الأول يقابله عبارتين في العمود الثاني (غير معتمد)", score: "غير معتمد" },
+                { text: "عبارتين في العمود الأول يقابله ثلاث عبارات على الأقل في العمود الثاني", score: 1 },
+                { text: "ثلاث عبارات في العمود الأول يقابله ثلاث عبارات في العمود الثاني (غير معتمد)", score: "غير معتمد" },
+                { text: "ثلاث عبارات على الأقل في العمود الأول يقابله اربع مفردات في العمود الثاني", score: 2 }
+            ]
+        };
+
+        function addNewRow() {
+            const tbody = document.querySelector("#vocabTable tbody");
+            const nextIdx = tbody.rows.length + 1;
+            const tr = document.createElement("tr");
+            tr.className = "vocab-row transition-all-300";
+
+            tr.innerHTML = `
+                <td class="p-3 text-center font-black text-slate-400 row-number">${nextIdx}</td>
+                <td class="p-2">
+                    <div class="print-text-only">-</div>
+                    <select class="goal-type form-control-to-hide w-full p-2 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-700 text-xs focus:bg-white focus:border-[#6B1D2F] focus:outline-none" onchange="processValidation()">
+                        <option value="">-- اختر --</option>
+                        <option value="knowledge">معرفة</option>
+                        <option value="application">تطبيق</option>
+                        <option value="reasoning">استدلال</option>
+                    </select>
+                </td>
+                <td class="p-2">
+                    <div class="print-text-only">-</div>
+                    <select class="main-pattern form-control-to-hide w-full p-2 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-700 text-xs focus:bg-white focus:border-[#6B1D2F] focus:outline-none" onchange="updateSubPatterns(this)">
+                        <option value="">-- اختر النمط --</option>
+                        <option value="mcq">مفردات الاختيار من متعدد</option>
+                        <option value="definition">التعريف</option>
+                        <option value="interpretation">التفسير</option>
+                        <option value="ordering">الترتيب</option>
+                        <option value="food_chains">السلاسل الغذائية</option>
+                        <option value="response">مفردات الاستجابة</option>
+                        <option value="fill_box">مفردات أكمل الفراغات من الصندوق</option>
+                        <option value="true_false">مفردات من نمط الصح و الخطأ</option>
+                        <option value="matching">مفردات من نمط المزاوجة</option>
+                    </select>
+                </td>
+                <td class="p-2">
+                    <div class="print-text-only">-</div>
+                    <select class="sub-pattern form-control-to-hide w-full p-2 bg-slate-50/50 border border-slate-200/60 rounded-lg text-slate-500 text-xs focus:outline-none" onchange="processValidation()" disabled>
+                        <option value="">-- حدد النمط أولاً --</option>
+                    </select>
+                </td>
+                <td class="p-2">
+                    <div class="print-text-only">-</div>
+                    <input type="number" pattern="[0-9]*" inputmode="numeric" placeholder="-" class="teacher-score form-control-to-hide w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-center font-black text-slate-800 text-xs focus:bg-white focus:border-[#6B1D2F] focus:outline-none" oninput="this.value=this.value.replace(/[^0-9]/g,''); processValidation();">
+                </td>
+                <td class="p-2 text-center">
+                    <span class="match-status font-bold text-xs text-slate-400">في الانتظار</span>
+                </td>
+                <td class="p-2 text-center no-print">
+                    <button class="text-slate-300 hover:text-rose-600 font-bold text-base transition-all-300" onclick="deleteRow(this)">✕</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            processValidation();
+        }
+
+        function deleteRow(btn) {
+            const tbody = document.querySelector("#vocabTable tbody");
+            if(tbody.rows.length > 1) {
+                btn.closest("tr").remove();
+                Array.from(tbody.rows).forEach((row, index) => {
+                    row.querySelector(".row-number").textContent = index + 1;
+                });
+                processValidation();
+            }
+        }
+
+        function updateSubPatterns(mainSelect) {
+            const row = mainSelect.closest("tr");
+            const subSelect = row.querySelector(".sub-pattern");
+            const key = mainSelect.value;
+
+            subSelect.innerHTML = '<option value="">-- اختر النوع الفرعي --</option>';
+            
+            if(key && patternDatabase[key]) {
+                subSelect.disabled = false;
+                subSelect.className = "sub-pattern form-control-to-hide w-full p-2 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-700 text-xs focus:bg-white focus:border-[#6B1D2F] focus:outline-none";
+                
+                patternDatabase[key].forEach(item => {
+                    const opt = document.createElement("option");
+                    opt.value = item.score; 
+                    opt.textContent = item.text; // الاكتفاء بالنص النقي فقط دون طباعة درجات تسبب لبس
+                    subSelect.appendChild(opt);
+                });
+            } else {
+                subSelect.disabled = true;
+                subSelect.className = "sub-pattern form-control-to-hide w-full p-2 bg-slate-50/50 border border-slate-200/60 rounded-lg text-slate-500 text-xs focus:outline-none";
+                subSelect.innerHTML = '<option value="">-- حدد النمط أولاً --</option>';
+            }
+            processValidation();
+        }
+
+        function processValidation() {
+            const rows = document.querySelectorAll("#vocabTable tbody tr");
+            
+            let totalItemsCount = rows.length;
+            let mcqCount = 0;
+            let knowledgeScoreSum = 0;
+            let applicationScoreSum = 0;
+            let reasoningScoreSum = 0;
+            let totalScoreSum = 0;
+            
+            let allRowsValid = true;
+
+            rows.forEach(row => {
+                const goalType = row.querySelector(".goal-type").value;
+                const mainPattern = row.querySelector(".main-pattern").value;
+                const subPatternValue = row.querySelector(".sub-pattern").value;
+                const teacherInput = row.querySelector(".teacher-score").value;
+
+                if (mainPattern === "mcq") mcqCount++;
+
+                if (goalType && subPatternValue && subPatternValue !== "غير معتمد" && teacherInput !== "") {
+                    const parsedScore = parseInt(teacherInput);
+                    const legalScore = parseInt(subPatternValue);
+                    
+                    if (parsedScore === legalScore) {
+                        if (goalType === "knowledge") knowledgeScoreSum += parsedScore;
+                        if (goalType === "application") applicationScoreSum += parsedScore;
+                        if (goalType === "reasoning") reasoningScoreSum += parsedScore;
+                        totalScoreSum += parsedScore;
+                    }
+                }
+            });
+
+            rows.forEach(row => {
+                const goalType = row.querySelector(".goal-type").value;
+                const mainPattern = row.querySelector(".main-pattern").value;
+                const subPatternValue = row.querySelector(".sub-pattern").value;
+                const teacherInput = row.querySelector(".teacher-score").value;
+                const statusSpan = row.querySelector(".match-status");
+                
+                let isRowExceeding = false;
+                let rowErrorMessage = "";
+
+                if (goalType === "knowledge" && knowledgeScoreSum > 6) { isRowExceeding = true; rowErrorMessage = "تجاوز حد المعرفة (6)"; }
+                if (goalType === "application" && applicationScoreSum > 6) { isRowExceeding = true; rowErrorMessage = "تجاوز حد التطبيق (6)"; }
+                if (goalType === "reasoning" && reasoningScoreSum > 3) { isRowExceeding = true; rowErrorMessage = "تجاوز حد الاستدلال (3)"; }
+                if (mainPattern === "mcq" && mcqCount > 3) { isRowExceeding = true; rowErrorMessage = "تجاوز حد الاختيار من متعدد (3)"; }
+
+                if (isRowExceeding) {
+                    row.className = "vocab-row bg-rose-50/70 border-rose-200 transition-all-300";
+                } else {
+                    row.className = "vocab-row bg-white transition-all-300";
+                }
+
+                if (!goalType || !mainPattern || !subPatternValue || teacherInput === "") {
+                    statusSpan.textContent = "في الانتظار";
+                    statusSpan.className = "match-status font-bold text-xs text-slate-400";
+                    allRowsValid = false;
+                } else if (subPatternValue === "غير معتمد") {
+                    statusSpan.textContent = "لاغٍ (غير معتمد تقويمياً) ✗";
+                    statusSpan.className = "match-status font-bold text-xs text-rose-600 bg-rose-100/50 px-2 py-1 rounded-md border border-rose-200 block text-center";
+                    allRowsValid = false;
+                } else {
+                    const legalScore = parseInt(subPatternValue);
+                    const parsedTeacherScore = parseInt(teacherInput);
+
+                    if (isRowExceeding) {
+                        statusSpan.textContent = `⚠️ لاغٍ: ${rowErrorMessage}`;
+                        statusSpan.className = "match-status font-bold text-xs text-amber-700 bg-amber-100/50 px-2 py-1 rounded-md border border-amber-200 block text-center";
+                        allRowsValid = false;
+                    } else if (legalScore === parsedTeacherScore) {
+                        statusSpan.textContent = "مطابق ✓";
+                        statusSpan.className = "match-status font-bold text-xs text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 block text-center";
+                    } else {
+                        statusSpan.textContent = `لاغٍ: الدرجة المقررة هي (${legalScore})`;
+                        statusSpan.className = "match-status font-bold text-xs text-rose-700 bg-rose-100/60 px-2 py-1 rounded-md border border-rose-300 block text-center";
+                        allRowsValid = false;
+                    }
+                }
+            });
+
+            document.getElementById("stat-total-count").textContent = `${totalItemsCount} / 12`;
+            document.getElementById("stat-mcq-count").textContent = `${mcqCount} / 3`;
+            document.getElementById("stat-knowledge").textContent = `${knowledgeScoreSum} / 6`;
+            document.getElementById("stat-application").textContent = `${applicationScoreSum} / 6`;
+            document.getElementById("stat-reasoning").textContent = `${reasoningScoreSum} / 3`;
+            
+            const totalScoreEl = document.getElementById("stat-total-score");
+            totalScoreEl.textContent = totalScoreSum;
+            totalScoreEl.className = totalScoreSum === 15 ? 'text-emerald-400' : 'text-rose-400';
+
+            const finalBox = document.getElementById("comprehensiveStatusBox");
+            const finalIcon = document.getElementById("finalIcon");
+            const finalResultText = document.getElementById("finalResultText");
+
+            const isCountValid = totalItemsCount >= 8 && totalItemsCount <= 12;
+            const isMcqValid = mcqCount === 3;
+            const isKnValid = knowledgeScoreSum === 6;
+            const isApValid = applicationScoreSum === 6;
+            const isReValid = reasoningScoreSum === 3;
+            const isTotalScoreValid = totalScoreSum === 15;
+
+            if (allRowsValid && isCountValid && isMcqValid && isKnValid && isApValid && isReValid && isTotalScoreValid) {
+                finalBox.className = 'bg-emerald-600 text-white rounded-xl p-4 mb-4 border border-emerald-700 shadow-md font-bold';
+                finalIcon.textContent = '🎉';
+                finalResultText.innerHTML = 'حالة وثيقة الاختبار: [ مطابــق ] الكلية لجميع معايير التقويم وحوكمة الأوزان النسبية 100%.';
+            } else {
+                let hasAnyInput = Array.from(rows).some(r => r.querySelector(".main-pattern").value !== "");
+                if (hasAnyInput) {
+                    finalBox.className = 'bg-rose-700 text-white rounded-xl p-4 mb-4 border border-rose-800 shadow-sm font-bold';
+                    finalIcon.textContent = '❌';
+                    finalResultText.textContent = 'حالة وثيقة الاختبار: [ لاغٍ / غير متوافق ] بسبب عدم استيفاء الشروط الإحصائية الكلية (15 درجة و 8-12 مفردة).';
+                } else {
+                    finalBox.className = 'bg-slate-50 text-slate-500 rounded-xl p-4 mb-4 border border-slate-100 font-medium';
+                    finalIcon.textContent = '⏳';
+                    finalResultText.textContent = 'بانتظار بناء وتحليل المفردات الفردية للاختبار';
+                }
+            }
+        }
+
+        function exportToPDF() {
+            const rows = document.querySelectorAll("#vocabTable tbody tr");
+            
+            // 1. استباق التصدير بتحويل كافة المدخلات إلى نصوص ثابتة وحقيقية لمنع تأثير "لقطة الشاشة" تماماً
+            rows.forEach(row => {
+                const goalSelect = row.querySelector(".goal-type");
+                const mainSelect = row.querySelector(".main-pattern");
+                const subSelect = row.querySelector(".sub-pattern");
+                const scoreInput = row.querySelector(".teacher-score");
+
+                const goalText = goalSelect.options[goalSelect.selectedIndex]?.text || "-";
+                const mainText = mainSelect.options[mainSelect.selectedIndex]?.text || "-";
+                const subText = subSelect.options[subSelect.selectedIndex]?.text || "-";
+                const scoreText = scoreInput.value || "-";
+
+                // وضع النصوص في حاوية العرض المخصصة للـ PDF
+                goalSelect.previousElementSibling.textContent = goalText;
+                mainSelect.previousElementSibling.textContent = mainText;
+                subSelect.previousElementSibling.textContent = subText;
+                scoreInput.previousElementSibling.textContent = scoreText;
+
+                // تفعيل وضع الطباعة البرميجي عبر إخفاء عناصر الفورم الفردية فوراً لتجنب التداخل
+                goalSelect.style.display = 'none';
+                mainSelect.style.display = 'none';
+                subSelect.style.display = 'none';
+                scoreInput.style.display = 'none';
+                
+                goalSelect.previousElementSibling.style.display = 'block';
+                mainSelect.previousElementSibling.style.display = 'block';
+                subSelect.previousElementSibling.style.display = 'block';
+                scoreInput.previousElementSibling.style.display = 'block';
+            });
+
+            // إخفاء دليل الاختيار الفني مؤقتاً لطباعة النتيجة فقط
+            const guideSelect = document.getElementById("technical-guide-select");
+            if(guideSelect) guideSelect.style.display = 'none';
+
+            const element = document.getElementById('pdf-content');
+            const opt = {
+                margin:       [0.4, 0.4, 0.4, 0.4],
+                filename:     'تقرير_اعتماد_مفردات_الاختبار_الرسمي.pdf',
+                image:        { type: 'jpeg', quality: 0.99 },
+                html2canvas:  { scale: 2.5, useCORS: true, letterRendering: true, logging: false },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' }
+            };
+
+            // 2. معالجة وتصدير الـ PDF النظيف بالكامل
+            html2pdf().set(opt).from(element).save().then(() => {
+                // 3. إعادة إرجاع واجهة الويب التفاعلية كما كانت بعد انتهاء التحميل بنجاح
+                rows.forEach(row => {
+                    const goalSelect = row.querySelector(".goal-type");
+                    const mainSelect = row.querySelector(".main-pattern");
+                    const subSelect = row.querySelector(".sub-pattern");
+                    const scoreInput = row.querySelector(".teacher-score");
+
+                    goalSelect.style.display = 'block';
+                    mainSelect.style.display = 'block';
+                    if(mainSelect.value) subSelect.style.display = 'block';
+                    scoreInput.style.display = 'block';
+
+                    goalSelect.previousElementSibling.style.display = 'none';
+                    mainSelect.previousElementSibling.style.display = 'none';
+                    subSelect.previousElementSibling.style.display = 'none';
+                    scoreInput.previousElementSibling.style.display = 'none';
+                });
+                if(guideSelect) guideSelect.style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>
